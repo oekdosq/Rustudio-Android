@@ -1,12 +1,12 @@
-//! Rustudio logo, bundled primitive artwork, and Tabler class glyphs.
+//! 808 Studio logo, bundled primitive artwork, and Tabler class glyphs.
 
 use egui::{Painter, Rect, Sense, Vec2};
 
 /// The same embedded artwork is used in the chrome and native window icon.
-const LOGO_PNG: &[u8] = include_bytes!("../assets/icons/rustudio-256.png");
+const LOGO_PNG: &[u8] = include_bytes!("../assets/icons/808-studio-256.png");
 
 /// Rare splash-screen logo Easter egg (lazily decoded only when triggered).
-const RARE_SPLASH_LOGO_PNG: &[u8] = include_bytes!("../assets/icons/rustudio-splash-rare.png");
+const RARE_SPLASH_LOGO_PNG: &[u8] = include_bytes!("../assets/icons/808-studio-256.png");
 
 pub fn paint_logo(p: &Painter, r: Rect) {
     let id = egui::Id::new("rustudio-app-icon");
@@ -74,7 +74,7 @@ pub fn rare_splash_logo(ui: &mut egui::Ui, size: f32) {
 /// RGBA pixels of the logo for the window icon.
 pub fn logo_rgba(size: u32) -> Vec<u8> {
     let image = image::load_from_memory(LOGO_PNG)
-        .expect("embedded Rustudio icon must be a valid PNG")
+        .expect("embedded 808 Studio icon must be a valid PNG")
         .to_rgba8();
     image::imageops::resize(&image, size, size, image::imageops::FilterType::Lanczos3).into_raw()
 }
