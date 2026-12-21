@@ -286,7 +286,7 @@ const THUMB_H: f32 = 118.0;
 const CARD_H: f32 = THUMB_H + 54.0;
 const GAP: f32 = 14.0;
 
-// Start Page palette (deep slate chrome + elevated cards + vibrant blue accent).
+// 808 Studio Start Page palette (charcoal surfaces + elevated cards + warm amber accent).
 
 
 impl StartPage {
@@ -870,7 +870,7 @@ impl Editor {
         ui.horizontal_centered(|ui| {
             crate::icons::logo(ui, 26.0);
             ui.add_space(6.0);
-            ui.label(RichText::new("rustudio").size(17.0).strong().color(theme::current().text));
+            ui.label(RichText::new("808 STUDIO").size(17.0).strong().color(theme::current().text));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 let label = if self.game.account.signed_in() {
                     self.game
@@ -1047,7 +1047,7 @@ impl Editor {
             ui.horizontal(|ui| {
                 ui.add_space(4.0);
                 ui.label(
-                    RichText::new(format!("rustudio {}", env!("CARGO_PKG_VERSION")))
+                    RichText::new(format!("808 Studio  ·  {}", env!("CARGO_PKG_VERSION")))
                         .size(11.5)
                         .color(theme::current().text_dim),
                 );
