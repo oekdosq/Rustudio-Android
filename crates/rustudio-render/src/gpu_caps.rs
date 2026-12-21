@@ -35,6 +35,7 @@ const POWERVR_ANDROID_MARKERS: &[&str] = &[
     "bxm",
     "dxt",
     "mt6855",
+    "dimensity 7025",
     "mt6765",
     "mt6762",
     "mt6761",
@@ -749,6 +750,7 @@ mod tests {
     #[test]
     fn android_power_vr_property_matches_mt6855_and_bxm_but_not_other_socs() {
         assert!(android_powervr_property("mt6855"));
+        assert!(android_powervr_property("Dimensity 7025 Ultra"));
         assert!(android_powervr_property("ro.board.platform=MT6855"));
         assert!(android_powervr_property("PowerVR B-Series BXM-8-256"));
         assert!(!android_powervr_property("mt6877"));
