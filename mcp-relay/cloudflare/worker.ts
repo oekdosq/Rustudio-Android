@@ -122,7 +122,7 @@ export default {
       const r = await env.DB.prepare("DELETE FROM tunnels WHERE key = ?").bind(key.trim()).run();
       return json({ ok: true, deleted: (r.meta.changes || 0) > 0 });
     }
-    if (path === "/api/gpt/openapi.json" && req.method === "GET") return json(openApi(base), 200, { "Cache-Control": "public, max-age=60" });
+    if ((path === "/api/gpt/openapi.json" || path === "/openapi.json") && req.method === "GET") return json(openApi(base), 200, { "Cache-Control": "public, max-age=60" });
     if ((path === "/api/gpt/call" || path === "/api/gpt/tools") && req.method === "POST") return gptCall(req, env, base);
     const m = path.match(/^\/(?:api\/)?mcp\/([^/]+)$/);
     if (m) {
