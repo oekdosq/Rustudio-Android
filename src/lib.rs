@@ -498,6 +498,8 @@ mod android_gpu_guard {
     /// `vulkan.mt6765.so` null-pointer SIGSEGV) while native OpenGL ES 3 works cleanly.
     fn known_broken_vulkan_reason() -> Option<String> {
         const KNOWN_BROKEN_LIBS: &[&str] = &[
+            "/vendor/lib64/hw/vulkan.mt6855.so",
+            "/vendor/lib/hw/vulkan.mt6855.so",
             "/vendor/lib64/hw/vulkan.mt6765.so",
             "/vendor/lib/hw/vulkan.mt6765.so",
             "/vendor/lib64/hw/vulkan.mt6762.so",
@@ -522,40 +524,12 @@ mod android_gpu_guard {
             "ro.hardware",
             "ro.soc.model",
         ];
-        const TOKENS: &[&str] = &[
-            "mt6765",
-            "mt6762",
-            "mt6761",
-            "mt6739",
-            "mt8766",
-            "mt8768",
-            "powervr",
-            "rogue",
-            "ge8320",
-            "ge8300",
-            "ge8100",
-            "gm9446",
-            "bxm",
-            "dxt",
-            "imagination",
-            "imgtec",
-            "helio g36",
-            "helio g37",
-            "helio g35",
-            "helio g25",
-            "helio p35",
-            "helio p22",
-        ];
         for prop in PROPS {
             let val = getprop(prop);
-            let lower = val.to_ascii_lowercase();
-            if lower.is_empty() {
-                continue;
-            }
-            for tok in TOKENS {
-                if lower.contains(tok) {
-                    return Some(format!("{prop}={val}"));
-                }
+            if !val.is_empty()
+                && rustudio_render::gpu_caps::android_powervr_property(&val)
+            {
+                return Some(format!("{prop}={val}"));
             }
         }
         None
