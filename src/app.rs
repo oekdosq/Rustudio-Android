@@ -5712,7 +5712,7 @@ fn draw_808_startup_splash(ctx: &egui::Context) {
     let fade_in = (elapsed / 0.22).clamp(0.0, 1.0);
     let fade_out = ((DURATION - elapsed) / 0.28).clamp(0.0, 1.0);
     let alpha = (fade_in.min(fade_out) * 255.0) as u8;
-    let screen = ctx.input(|i| i.screen_rect());
+    let screen = ctx.content_rect();
     let painter = ctx.layer_painter(egui::LayerId::new(
         egui::Order::Foreground,
         egui::Id::new("808_studio_startup_splash"),
