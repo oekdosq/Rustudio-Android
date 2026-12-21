@@ -5683,6 +5683,8 @@ impl eframe::App for RustudioApp {
         }
         self.cpu_usage = frame.info().cpu_usage;
         self.frame(ui);
+        #[cfg(target_os = "android")]
+        draw_808_startup_splash(ui.ctx());
         if first {
             eprintln!(
                 "[startup] first frame built in {} ms, {} ms after the engine's start",
@@ -5691,6 +5693,90 @@ impl eframe::App for RustudioApp {
             );
         }
     }
+}
+
+
+/// Lightweight first-frame brand reveal for Android. It is painted by egui
+/// after the first real UI frame, so it never delays engine or MCP startup.
+#[cfg(target_os = "android")]
+fn draw_808_startup_splash(ctx: &egui::Context) {
+    use std::sync::OnceLock;
+    static STARTED: OnceLock<Instant> = OnceLock::new();
+    let started = STARTED.get_or_init(Instant::now);
+    let elapsed = started.elapsed().as_secs_f32();
+    const DURATION: f32 = 1.65;
+    if elapsed >= DURATION {
+        return;
+    }
+
+    let fade_in = (elapsed / 0.22).clamp(0.0, 1.0);
+    let fade_out = ((DURATION - elapsed) / 0.28).clamp(0.0, 1.0);
+    let alpha = (fade_in.min(fade_out) * 255.0) as u8;
+    let screen = ctx.input(|i| i.screen_rect());
+    let painter = ctx.layer_painter(egui::LayerId::new(
+        egui::Order::Foreground,
+        egui::Id::new("808_studio_startup_splash"),
+    ));
+
+    painter.rect_filled(
+        screen,
+        egui::CornerRadius::ZERO,
+        egui::Color32::from_rgba_unmultiplied(15, 17, 23, alpha),
+    );
+
+    let center = screen.center();
+    let amber = egui::Color32::from_rgba_unmultiplied(232, 163, 61, alpha);
+    let white = egui::Color32::from_rgba_unmultiplied(233, 236, 245, alpha);
+    let muted = egui::Color32::from_rgba_unmultiplied(142, 150, 168, alpha);
+    let bar_width = 7.0;
+    let gap = 5.0;
+    let heights = [19.0, 34.0, 25.0, 40.0, 22.0];
+    let phase = elapsed * 7.0;
+    let total_width = heights.len() as f32 * bar_width + (heights.len() - 1) as f32 * gap;
+    let left = center.x - total_width * 0.5;
+    let baseline = center.y - 25.0;
+    for (index, base_height) in heights.iter().enumerate() {
+        let pulse = 0.82 + 0.18 * ((phase + index as f32 * 0.72).sin() * 0.5 + 0.5);
+        let height = base_height * pulse;
+        let rect = egui::Rect::from_min_size(
+            egui::pos2(left + index as f32 * (bar_width + gap), baseline - height),
+            egui::vec2(bar_width, height),
+        );
+        painter.rect_filled(rect, egui::CornerRadius::same(2), amber);
+    }
+
+    painter.text(
+        egui::pos2(center.x, center.y + 10.0),
+        egui::Align2::CENTER_CENTER,
+        "808 STUDIO",
+        egui::FontId::proportional(23.0),
+        white,
+    );
+    painter.text(
+        egui::pos2(center.x, center.y + 37.0),
+        egui::Align2::CENTER_CENTER,
+        "CREATOR WORKSPACE",
+        egui::FontId::proportional(10.5),
+        muted,
+    );
+
+    let track = egui::Rect::from_center_size(
+        egui::pos2(center.x, center.y + 70.0),
+        egui::vec2(112.0, 2.0),
+    );
+    painter.rect_filled(
+        track,
+        egui::CornerRadius::same(1),
+        egui::Color32::from_rgba_unmultiplied(65, 68, 76, alpha),
+    );
+    let progress = (elapsed / DURATION).clamp(0.0, 1.0);
+    let fill = egui::Rect::from_min_size(
+        track.min,
+        egui::vec2(track.width() * progress, track.height()),
+    );
+    painter.rect_filled(fill, egui::CornerRadius::same(1), amber);
+
+    ctx.request_repaint_after(std::time::Duration::from_millis(16));
 }
 
 const PLUGIN_IDLE_INTERVAL: std::time::Duration = std::time::Duration::from_millis(100);
