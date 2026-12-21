@@ -13,7 +13,7 @@ const cors = {
 function json(data: unknown, status = 200, headers: HeadersInit = {}) {
   const h = new Headers(cors);
   h.set("Content-Type", "application/json; charset=utf-8");
-  for (const [k, v] of new Headers(headers)) h.set(k, v);
+  new Headers(headers).forEach((v, k) => h.set(k, v));
   return new Response(JSON.stringify(data), { status, headers: h });
 }
 function validKey(value: unknown): value is string {
