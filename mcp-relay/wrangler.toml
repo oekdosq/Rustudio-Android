@@ -8,3 +8,4 @@ binding = "DB"
 database_name = "808-studio-mcp"
 database_id = "22882ea2-09bf-4bba-865c-2b979ea1e065"
 migrations_dir = "cloudflare/migrations"
+
