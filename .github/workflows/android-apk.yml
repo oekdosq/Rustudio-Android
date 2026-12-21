@@ -19,6 +19,7 @@ concurrency:
 env:
   CARGO_TERM_COLOR: always
   XBUILD_REV: e67b501cbe0e9ca5436c223aa7ec0fe5e27544d1
+  ANDROID_NDK_VERSION: 27.2.12479018
 
 jobs:
   android-checks:
@@ -109,7 +110,20 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: "platform-tools platforms;android-33 build-tools;35.0.0"
+          packages: "platform-tools platforms;android-33 build-tools;35.0.0 ndk;${{ env.ANDROID_NDK_VERSION }}"
+
+      - name: Configure pinned Android NDK
+        run: |
+          set -euo pipefail
+          NDK="$ANDROID_HOME/ndk/$ANDROID_NDK_VERSION"
+          LLVM="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          test -x "$LLVM/aarch64-linux-android26-clang"
+          test -x "$LLVM/x86_64-linux-android26-clang"
+          echo "ANDROID_NDK_HOME=$NDK" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$NDK" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_LATEST_HOME=$NDK" >> "$GITHUB_ENV"
+          echo "$LLVM" >> "$GITHUB_PATH"
+          "$LLVM/aarch64-linux-android26-clang" --version
 
       - name: Set up Rust (Android targets)
         uses: dtolnay/rust-toolchain@stable
@@ -119,7 +133,7 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends clang lld llvm pkg-config libasound2-dev zstd
+          sudo apt-get install -y --no-install-recommends clang lld llvm pkg-config zstd
 
       - name: Cache Cargo & xbuild NDK
         uses: Swatinem/rust-cache@v2
@@ -187,10 +201,28 @@ jobs:
         with:
           targets: armv7-linux-androideabi,i686-linux-android
 
+      - name: Set up Android NDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "ndk;${{ env.ANDROID_NDK_VERSION }}"
+
+      - name: Configure pinned Android NDK
+        run: |
+          set -euo pipefail
+          NDK="$ANDROID_HOME/ndk/$ANDROID_NDK_VERSION"
+          LLVM="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          test -x "$LLVM/armv7a-linux-androideabi26-clang"
+          test -x "$LLVM/i686-linux-android26-clang"
+          echo "ANDROID_NDK_HOME=$NDK" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$NDK" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_LATEST_HOME=$NDK" >> "$GITHUB_ENV"
+          echo "$LLVM" >> "$GITHUB_PATH"
+          "$LLVM/armv7a-linux-androideabi26-clang" --version
+
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends clang lld llvm pkg-config libasound2-dev zstd
+          sudo apt-get install -y --no-install-recommends clang lld llvm pkg-config zstd
 
       - name: Cache Cargo
         uses: Swatinem/rust-cache@v2

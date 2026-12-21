@@ -549,6 +549,9 @@ pub mod gpu_check {
             };
             r.render(&rs, [320, 180], &frame);
         }
+        while r.pipelines_compiling() {
+            r.tick_pipeline_warmup(&device);
+        }
         // The env probe's faces and a ViewportFrame: drawn with the startup
         // pipelines into their own targets, so their sample counts must
         // agree (one sample on OpenGL).
@@ -2698,7 +2701,9 @@ struct ViewportPipelines {
 // Some OpenGL drivers lack the color-buffer-float extension that wgpu
 // requires for 32-bit float render targets. These passes only read the
 // channels they write, so the half-float equivalents need no shader changes.
-fn post_float_formats(caps: &crate::gpu_caps::GpuCaps) -> (wgpu::TextureFormat, wgpu::TextureFormat) {
+fn post_float_formats(
+    caps: &crate::gpu_caps::GpuCaps,
+) -> (wgpu::TextureFormat, wgpu::TextureFormat) {
     use wgpu::TextureFormat::*;
     if !caps.r16_float_rt {
         (Rgba8Unorm, Rgba8Unorm)
@@ -2710,6 +2715,66 @@ fn post_float_formats(caps: &crate::gpu_caps::GpuCaps) -> (wgpu::TextureFormat, 
         (R32Float, Rg16Float)
     } else {
         (R32Float, Rg32Float)
+    }
+}
+
+#[cfg(test)]
+mod target_format_tests {
+    use super::*;
+
+    fn caps(
+        backend: wgpu::Backend,
+        hdr_float_rt: bool,
+        r16_float_rt: bool,
+    ) -> crate::gpu_caps::GpuCaps {
+        crate::gpu_caps::GpuCaps {
+            name: "test adapter".into(),
+            vendor: 0,
+            backend,
+            driver: String::new(),
+            driver_info: String::new(),
+            device_type: wgpu::DeviceType::IntegratedGpu,
+            limits: wgpu::Limits::default(),
+            features: wgpu::Features::empty(),
+            downlevel: wgpu::DownlevelFlags::compliant(),
+            r8_storage: false,
+            hdr_float_rt,
+            r16_float_rt,
+        }
+    }
+
+    #[test]
+    fn unsupported_float_targets_fall_back_to_rgba8() {
+        let caps = caps(wgpu::Backend::Gl, false, false);
+        assert_eq!(scene_hdr_format(&caps), wgpu::TextureFormat::Rgba8Unorm);
+        assert_eq!(
+            scene_hdr_alpha_format(&caps),
+            wgpu::TextureFormat::Rgba8Unorm
+        );
+        assert_eq!(
+            post_float_formats(&caps),
+            (
+                wgpu::TextureFormat::Rgba8Unorm,
+                wgpu::TextureFormat::Rgba8Unorm
+            )
+        );
+    }
+
+    #[test]
+    fn supported_gles_float_formats_remain_available() {
+        let caps = caps(wgpu::Backend::Gl, true, true);
+        assert_eq!(scene_hdr_format(&caps), wgpu::TextureFormat::Rgba16Float);
+        assert_eq!(
+            scene_hdr_alpha_format(&caps),
+            wgpu::TextureFormat::Rgba16Float
+        );
+        assert_eq!(
+            post_float_formats(&caps),
+            (
+                wgpu::TextureFormat::R16Float,
+                wgpu::TextureFormat::Rg16Float
+            )
+        );
     }
 }
 

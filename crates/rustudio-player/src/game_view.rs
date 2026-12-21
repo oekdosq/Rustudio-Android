@@ -2747,7 +2747,10 @@ impl Game {
                 self.viewport_drawn = true;
             }
             None => {
-                let compiling = self.renderer.as_ref().is_some_and(|r| r.pipelines_compiling());
+                let compiling = self
+                    .renderer
+                    .as_ref()
+                    .is_some_and(|r| r.pipelines_compiling());
                 let progress = if compiling {
                     self.renderer.as_ref().and_then(|r| r.pipelines_progress())
                 } else {
@@ -2764,6 +2767,9 @@ impl Game {
                         }
                         _ => "Compiling shaders...".to_string(),
                     }
+                } else if self.renderer.is_some() && self.render_state.is_some() {
+                    "3D viewport unavailable (GPU rendering failed; check Output and Android logcat)"
+                        .to_string()
                 } else {
                     "3D viewport unavailable (no wgpu device)".to_string()
                 };

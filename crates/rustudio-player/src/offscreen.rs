@@ -461,20 +461,20 @@ fn is_android_powervr_gles() -> bool {
         "ro.hardware",
         "ro.soc.model",
     ];
-    const TOKENS: &[&str] = &[
-        "powervr", "rogue", "imagination", "ge8320", "ge8300", "ge8100", "gm9446",
-        "bxm", "dxt",
-        "mt6765", "mt6762", "mt6761", "mt6739", "mt8766", "mt8768",
-    ];
     for prop in PROPS {
-        let Ok(c_name) = std::ffi::CString::new(*prop) else { continue };
+        let Ok(c_name) = std::ffi::CString::new(*prop) else {
+            continue;
+        };
         let mut buf = [0u8; 92];
         let n = unsafe {
-            __system_property_get(c_name.as_ptr(), buf.as_mut_ptr() as *mut std::os::raw::c_char)
+            __system_property_get(
+                c_name.as_ptr(),
+                buf.as_mut_ptr() as *mut std::os::raw::c_char,
+            )
         };
         if n > 0 {
-            let val = String::from_utf8_lossy(&buf[..n as usize]).to_ascii_lowercase();
-            if TOKENS.iter().any(|t| val.contains(t)) {
+            let val = String::from_utf8_lossy(&buf[..n as usize]);
+            if rustudio_render::gpu_caps::android_powervr_property(&val) {
                 return true;
             }
         }

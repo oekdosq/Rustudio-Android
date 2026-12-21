@@ -10,6 +10,38 @@ use egui_wgpu::wgpu;
 /// Sampled textures per stage the full binding set needs (the part pass's
 /// globals, texture and glass groups: 13 + 3 + 2, rounded to wgpu's tier).
 pub const FULL_SAMPLED_TEXTURES: u32 = 24;
+const IMAGINATION_VENDOR_ID: u32 = 0x1010;
+const POWERVR_MARKERS: &[&str] = &[
+    "powervr",
+    "rogue",
+    "imagination",
+    "imgtec",
+    "ge8320",
+    "ge8300",
+    "ge8100",
+    "gm9446",
+    "bxm-",
+    "dxt-",
+    "mt6855",
+];
+const POWERVR_ANDROID_MARKERS: &[&str] = &[
+    "powervr",
+    "rogue",
+    "imagination",
+    "ge8320",
+    "ge8300",
+    "ge8100",
+    "gm9446",
+    "bxm",
+    "dxt",
+    "mt6855",
+    "mt6765",
+    "mt6762",
+    "mt6761",
+    "mt6739",
+    "mt8766",
+    "mt8768",
+];
 
 #[derive(Clone, Debug)]
 pub struct GpuCaps {
@@ -32,26 +64,30 @@ pub struct GpuCaps {
     pub r16_float_rt: bool,
 }
 
-fn matches_powervr(name: &str, driver: &str, driver_info: &str) -> bool {
+fn matches_powervr(vendor: u32, name: &str, driver: &str, driver_info: &str) -> bool {
+    if vendor == IMAGINATION_VENDOR_ID {
+        return true;
+    }
     let hit = |s: &str| {
         let lower = s.to_ascii_lowercase();
-        lower.contains("powervr")
-            || lower.contains("rogue")
-            || lower.contains("imagination")
-            || lower.contains("imgtec")
-            || lower.contains("ge8320")
-            || lower.contains("ge8300")
-            || lower.contains("ge8100")
-            || lower.contains("gm9446")
-            || lower.contains("bxm-")
-            || lower.contains("dxt-")
+        POWERVR_MARKERS.iter().any(|marker| lower.contains(marker))
     };
     hit(name) || hit(driver) || hit(driver_info)
 }
 
+/// Matches Android GPU or SoC properties that identify known PowerVR devices.
+/// The MediaTek MT6855 platform used by the Dimensity 7025 Ultra is included
+/// because its EGL/Vulkan property strings may report the SoC rather than GPU.
+pub fn android_powervr_property(value: &str) -> bool {
+    let value = value.to_ascii_lowercase();
+    POWERVR_ANDROID_MARKERS
+        .iter()
+        .any(|marker| value.contains(marker))
+}
+
 /// True on Imagination PowerVR / Rogue GPUs regardless of backend (GLES or Vulkan).
 pub fn is_powervr(info: &wgpu::AdapterInfo) -> bool {
-    matches_powervr(&info.name, &info.driver, &info.driver_info)
+    matches_powervr(info.vendor, &info.name, &info.driver, &info.driver_info)
 }
 
 /// PowerVR Rogue Android GLES 3.0 drivers have broken Rgba16Float/R16Float FBO
@@ -78,11 +114,20 @@ impl GpuCaps {
                         | wgpu::TextureFormatFeatureFlags::BLENDABLE,
                 )
         };
-        let pvr = is_powervr_gl(&device.adapter_info());
+        let info = device.adapter_info();
+        let pvr = is_powervr_gl(&info);
         caps.hdr_float_rt = !pvr && float_rt_ok(wgpu::TextureFormat::Rgba16Float);
         caps.r16_float_rt = !pvr
             && float_rt_ok(wgpu::TextureFormat::R16Float)
             && float_rt_ok(wgpu::TextureFormat::Rg16Float);
+        if pvr {
+            log::info!(
+                target: "rustudio::gpu",
+                "PowerVR GLES safeguards active for {} (vendor {:#06x}): RGBA8 scene/post targets, single-sample rendering, and reduced bindings",
+                info.name,
+                info.vendor
+            );
+        }
         caps
     }
 
@@ -165,7 +210,7 @@ impl GpuCaps {
 
     /// True on Imagination PowerVR / Rogue GPUs (both GLES and Vulkan).
     pub fn is_powervr(&self) -> bool {
-        matches_powervr(&self.name, &self.driver, &self.driver_info)
+        matches_powervr(self.vendor, &self.name, &self.driver, &self.driver_info)
     }
 
     /// Why this adapter runs in weak-GPU mode, if it does (before the
@@ -642,10 +687,17 @@ mod tests {
 
         // Even if a vendor driver exposes Vulkan or omits "PowerVR" / "Rogue" and only reports "GE8320" / "BXM-8-256",
         // PowerVR must still be classified as weak mobile GPU with compute disabled.
-        for name in ["PowerVR Rogue GE8320", "IMG GE8320", "GE8300", "IMG BXM-8-256"] {
+        for name in [
+            "PowerVR Rogue GE8320",
+            "IMG GE8320",
+            "GE8300",
+            "IMG BXM-8-256",
+            "PowerVR B-Series BXM-8-256",
+            "MediaTek MT6855",
+        ] {
             let pvr_vk = GpuCaps {
                 name: name.into(),
-                vendor: 0x1010,
+                vendor: 0,
                 backend: wgpu::Backend::Vulkan,
                 driver: String::new(),
                 driver_info: String::new(),
@@ -658,9 +710,48 @@ mod tests {
                 r16_float_rt: true,
             };
             assert!(pvr_vk.is_powervr(), "{name} should be detected as PowerVR");
-            assert_eq!(pvr_vk.weak_reason().as_deref(), Some("PowerVR mobile GPU"), "{name} weak_reason");
+            assert_eq!(
+                pvr_vk.weak_reason().as_deref(),
+                Some("PowerVR mobile GPU"),
+                "{name} weak_reason"
+            );
             assert!(!pvr_vk.compute(), "{name} should disable compute shaders");
         }
+    }
+
+    #[test]
+    fn imagination_vendor_id_identifies_generic_gles_and_vulkan_adapters() {
+        use wgpu::{Backend as B, DeviceType as D};
+
+        for backend in [B::Gl, B::Vulkan] {
+            let mut pvr = info("Graphics Adapter", backend, D::IntegratedGpu);
+            pvr.vendor = IMAGINATION_VENDOR_ID;
+            pvr.driver = "native driver".into();
+            pvr.driver_info = "OpenGL ES 3.2".into();
+            assert!(is_powervr(&pvr), "{backend:?}");
+            assert_eq!(is_powervr_gl(&pvr), backend == B::Gl);
+        }
+
+        let mut other = info("Graphics Adapter", B::Gl, D::IntegratedGpu);
+        other.vendor = 0x13b5;
+        other.driver = "OpenGL ES".into();
+        assert!(!is_powervr(&other));
+
+        let mut driver = info("Graphics Adapter", B::Gl, D::IntegratedGpu);
+        driver.driver = "Imagination Technologies".into();
+        assert!(is_powervr_gl(&driver));
+
+        let mut adapter = info("IMG BXM-8-256", B::Gl, D::IntegratedGpu);
+        adapter.driver = "OpenGL ES 3.2".into();
+        assert!(is_powervr_gl(&adapter));
+    }
+
+    #[test]
+    fn android_power_vr_property_matches_mt6855_and_bxm_but_not_other_socs() {
+        assert!(android_powervr_property("mt6855"));
+        assert!(android_powervr_property("ro.board.platform=MT6855"));
+        assert!(android_powervr_property("PowerVR B-Series BXM-8-256"));
+        assert!(!android_powervr_property("mt6877"));
     }
 
     #[test]
