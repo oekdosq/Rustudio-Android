@@ -801,7 +801,14 @@ pub fn apply_to_egui(ctx: &egui::Context) {
     ctx.set_theme(if p.is_light { egui::Theme::Light } else { egui::Theme::Dark });
     let mut style = (*ctx.global_style()).clone();
     style.visuals = visuals_for(&p);
-    style.spacing.item_spacing = egui::vec2(6.0, 4.0);
+    // A deliberate type scale keeps the editor readable and gives headings,
+    // controls, and metadata a consistent hierarchy across every panel.
+    style.text_styles.insert(egui::TextStyle::Heading, egui::FontId::new(23.0, egui::FontFamily::Proportional));
+    style.text_styles.insert(egui::TextStyle::Body, egui::FontId::new(14.0, egui::FontFamily::Proportional));
+    style.text_styles.insert(egui::TextStyle::Button, egui::FontId::new(13.5, egui::FontFamily::Proportional));
+    style.text_styles.insert(egui::TextStyle::Small, egui::FontId::new(11.5, egui::FontFamily::Proportional));
+    style.text_styles.insert(egui::TextStyle::Monospace, egui::FontId::new(13.0, egui::FontFamily::Monospace));
+    style.spacing.item_spacing = egui::vec2(7.0, 5.0);
     // Studio's menus and panels appear at once (no fades).
     style.animation_time = 0.0;
     style.spacing.button_padding = egui::vec2(8.0, 3.0);
