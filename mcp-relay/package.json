@@ -5,12 +5,16 @@
   "description": "Zero-credit-card Vercel Serverless MCP Relay & ChatGPT Connect Code bridge for Rustudio Android",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "build": "tsc --noEmit"
+    "build": "tsc --noEmit",
+    "typecheck:worker": "tsc --noEmit -p tsconfig.worker.json",
+    "deploy:cloudflare": "wrangler deploy"
   },
   "devDependencies": {
     "@types/node": "^20.11.0",
     "@vercel/node": "^3.2.0",
-    "typescript": "^5.4.5"
+    "typescript": "^5.4.5",
+    "@cloudflare/workers-types": "^4.20261221.0",
+    "wrangler": "^4.50.0"
   },
   "engines": {
     "node": ">=18.0.0"
