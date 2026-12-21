@@ -1,0 +1,37 @@
+name: 808 Studio Cloudflare Relay Checks
+
+on:
+  pull_request:
+    branches: [fix/powervr-android-arm64]
+    paths:
+      - "mcp-relay/**"
+  push:
+    branches: [feature/808-studio-foundation]
+    paths:
+      - "mcp-relay/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mcp-relay
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mcp-relay/package-lock.json
+      - name: Install dependencies
+        run: npm install
+      - name: Typecheck existing Vercel runtime
+        run: npm run typecheck
+      - name: Typecheck Cloudflare Worker
+        run: npm run typecheck:worker
