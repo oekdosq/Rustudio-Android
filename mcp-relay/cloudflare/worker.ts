@@ -101,6 +101,7 @@ async function gptCall(req: Request, env: Env, base: string) {
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url), path = url.pathname;
+    const base = url.origin;
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     if (path === "/health" || path === "/api/health") {
       try { await env.DB.prepare("SELECT 1").first(); return json({ ok: true, service: "808-studio-mcp-relay", storage: "cloudflare-d1" }); }
