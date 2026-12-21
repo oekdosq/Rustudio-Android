@@ -1,10 +1,6 @@
 <div align="center">
 
 
-<p align="center">
-  <img src="assets/icons/rustudio-256.png" width="128" alt="808 Studio icon">
-</p>
-
 <h1 align="center">808 Studio</h1>
 
 <p align="center">
