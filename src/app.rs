@@ -411,6 +411,8 @@ pub struct Editor {
     /// Per-place background auto-save and crash-recovery prompt state.
     pub autosave: crate::autosave::AutoSaveState,
     pub import_3d_settings: crate::import_studio::Import3DSettings,
+    /// 808 Studio's native 3D Workshop window.
+    pub modeling_workspace_open: bool,
     pub local_load: LocalLoadState,
 }
 
@@ -697,6 +699,7 @@ impl RustudioApp {
             configs_window_open: false,
             autosave: crate::autosave::AutoSaveState::new(),
             import_3d_settings: crate::import_studio::Import3DSettings::default(),
+            modeling_workspace_open: false,
             local_load: LocalLoadState::default(),
         };
         ed.info(format!(
@@ -6291,6 +6294,7 @@ impl RustudioApp {
             ed.account_window(&ctx);
             ed.cloud_windows(&ctx);
             ed.mcp_windows(&ctx);
+        crate::modeling_3d::show(ed, &ctx);
             ed.file_sync_popover_ui(&ctx);
             ed.graphics_settings_ui(&ctx);
             ed.studio_settings_ui(&ctx);
