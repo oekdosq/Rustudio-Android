@@ -2,10 +2,10 @@
 
 
 <p align="center">
-  <img src="assets/icons/rustudio-256.png" width="128" alt="rustudio icon">
+  <img src="assets/icons/rustudio-256.png" width="128" alt="808 Studio icon">
 </p>
 
-<h1 align="center">rustudio (Android)</h1>
+<h1 align="center">808 Studio</h1>
 
 <p align="center">
   <a href="https://discord.gg/8EX6cpgsRx"><img src="https://img.shields.io/badge/Discord-join%20the%20server-5865F2?logo=discord&logoColor=white" alt="Join the rustudio Discord"></a>
@@ -13,16 +13,16 @@
 
 > Thanks to https://github.com/rippelz/ for his awesome re work in Pc. please check out his repo and support him too, He is bringing it to iOS https://github.com/rustudio-org/rustudio/
 
-**A native Android Roblox Studio, written in Rust.** Open, edit and save
+**808 Studio is an independent Roblox creation workspace for Android, built on an open-source Rust editor foundation.** Open, edit and save
 Roblox places, press Play and run them with real Luau, physics, characters,
 touch controls, and GUIs, directly on your Android device.
 
 
-Rustudio is very much a beta/prototype on Android, but provides a portable Roblox Studio experience in your pocket.
+808 Studio is being developed as its own product identity, interface, and workflow. Core editor capabilities are being adapted and rebranded progressively; some advanced modeling and Android GPU features remain under active development.
 
-![Editing a place in rustudio on Android](docs/images/android-editor.jpg)
+![Editing a place in 808 Studio on Android](docs/images/android-editor.jpg)
 
-![Playing a test place in rustudio](docs/images/play.png)
+![Playing a test place in 808 Studio](docs/images/play.png)
 
 > Contributions are super welcome — **please read [CONTRIBUTING.md](CONTRIBUTING.md) before contributing** so your PR follows our architecture, mobile rules, and test checklist. Come hang out, ask for help or report bugs on the [Discord](https://discord.gg/8EX6cpgsRx).
 
