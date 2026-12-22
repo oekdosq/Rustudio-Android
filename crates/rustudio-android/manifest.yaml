@@ -4,7 +4,7 @@
 # the NativeActivity with android.app.lib_name = rustudio_android, the
 # config_changes list that keeps the activity alive across rotation, locale
 # and density changes, minSdkVersion 21 / targetSdkVersion 33).
-icon: ../../assets/icons/rustudio-512.png
+icon: ../../assets/icons/808-studio-256.png
 
 android:
   manifest:
@@ -37,7 +37,7 @@ android:
       # The in-app file picker (src/android/storage.rs) listing shared
       # storage (Download, Documents, …) for places and models. NativeActivity
       # gets no onActivityResult, so the system document picker (Storage
-      # Access Framework) can't hand a choice back; "Open with rustudio"
+      # Access Framework) can't hand a choice back; "Open with 808 Studio"
       # from a Files app (the VIEW intent filter below, a content: URI copied
       # in) works without any of these. API 30+: "All files access", asked
       # for with a settings page the picker opens; API 26–29: the runtime
@@ -73,7 +73,7 @@ android:
       - name: android.hardware.sensor.gyroscope
         required: false
     application:
-      label: rustudio
+      label: 808 Studio
       has_code: true
       theme: "@android:style/Theme.Black.NoTitleBar.Fullscreen"
       activities:

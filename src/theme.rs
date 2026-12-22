@@ -33,13 +33,13 @@ pub const TEXT: Color32 = Color32::from_rgb(233, 236, 245);
 /// Muted secondary text (#8E96A8).
 pub const TEXT_DIM: Color32 = Color32::from_rgb(142, 150, 168);
 /// Vibrant Studio accent blue (#1D63FF).
-pub const ACCENT: Color32 = Color32::from_rgb(29, 99, 255);
+pub const ACCENT: Color32 = Color32::from_rgb(232, 163, 61);
 /// Accent hover blue (#2563EB).
-pub const ACCENT_HOVER: Color32 = Color32::from_rgb(37, 99, 235);
+pub const ACCENT_HOVER: Color32 = Color32::from_rgb(245, 184, 84);
 /// Selection highlight blue (#2563EB).
-pub const SELECT: Color32 = Color32::from_rgb(37, 99, 235);
+pub const SELECT: Color32 = Color32::from_rgb(232, 163, 61);
 /// Selection background fill (#1D3566).
-pub const SELECT_BG: Color32 = Color32::from_rgb(29, 53, 102);
+pub const SELECT_BG: Color32 = Color32::from_rgb(76, 53, 28);
 /// Clean slate hover fill (#272E3E).
 pub const HOVER_BG: Color32 = Color32::from_rgb(39, 46, 62);
 /// 3D hover outline (Studio's "Hover Over Color").
@@ -193,19 +193,19 @@ pub fn dark_palette() -> ThemePalette {
         text_on_accent: rgb(0xFF, 0xFF, 0xFF),
 
         // Accents & Semantic
-        accent: rgb(0x1D, 0x63, 0xFF),
-        accent_hover: rgb(0x33, 0x74, 0xFF),
-        accent_soft: rgba(0x1D, 0x63, 0xFF, 0x33),
-        accent_secondary: rgb(0x60, 0xA5, 0xFA),
+        accent: rgb(0xE8, 0xA3, 0x3D),
+        accent_hover: rgb(0xF5, 0xB8, 0x54),
+        accent_soft: rgba(0xE8, 0xA3, 0x3D, 0x33),
+        accent_secondary: rgb(0xD8, 0xB0, 0x78),
         success: rgb(0x34, 0xD3, 0x99),
         warning: rgb(0xF5, 0xC2, 0x54),
         danger: rgb(0xEF, 0x53, 0x50),
         info: rgb(0x38, 0xBD, 0xF8),
 
         // Selection & Tabs
-        selection: rgb(0x1D, 0x35, 0x66),
+        selection: rgb(0x4C, 0x35, 0x1C),
         selection_text: rgb(0xFF, 0xFF, 0xFF),
-        tab_active: rgb(0x2C, 0x33, 0x45),
+        tab_active: rgb(0x3B, 0x2D, 0x20),
         tab_inactive: rgb(0x14, 0x17, 0x20),
         tab_hover: rgb(0x27, 0x2E, 0x3E),
         hover: rgb(0x27, 0x2E, 0x3E),
@@ -215,7 +215,7 @@ pub fn dark_palette() -> ThemePalette {
         scrollbar_thumb: rgb(0x38, 0x41, 0x55),
         checkbox_bg: rgb(0x1F, 0x24, 0x32),
         slider_track: rgb(0x27, 0x2E, 0x3E),
-        slider_fill: rgb(0x1D, 0x63, 0xFF),
+        slider_fill: rgb(0xE8, 0xA3, 0x3D),
 
         // Specialized Panels
         start_sidebar: rgb(0x14, 0x17, 0x20),
@@ -224,9 +224,9 @@ pub fn dark_palette() -> ThemePalette {
         start_card_hover: rgb(0x22, 0x28, 0x36),
 
         explorer_row_alt: rgb(0x1B, 0x20, 0x2C),
-        explorer_selected: rgb(0x1D, 0x35, 0x66),
+        explorer_selected: rgb(0x4C, 0x35, 0x1C),
 
-        output_info: rgb(0x60, 0xA5, 0xFA),
+        output_info: rgb(0xD8, 0xB0, 0x78),
         output_warn: rgb(0xF5, 0xC2, 0x54),
         output_error: rgb(0xEF, 0x53, 0x50),
         output_print: rgb(0xE9, 0xEC, 0xF5),
@@ -238,7 +238,7 @@ pub fn dark_palette() -> ThemePalette {
         anim_playhead: rgb(0x3B, 0x82, 0xF6),
         anim_keyframe: rgb(0x93, 0xC5, 0xFD),
         anim_keyframe_selected: rgb(0xF5, 0xC2, 0x54),
-        anim_accent: rgb(0x1D, 0x63, 0xFF),
+        anim_accent: rgb(0xE8, 0xA3, 0x3D),
         anim_event: rgb(0xA7, 0x8B, 0xFA),
 
         script_bg: rgb(0x12, 0x15, 0x1D),
@@ -801,7 +801,14 @@ pub fn apply_to_egui(ctx: &egui::Context) {
     ctx.set_theme(if p.is_light { egui::Theme::Light } else { egui::Theme::Dark });
     let mut style = (*ctx.global_style()).clone();
     style.visuals = visuals_for(&p);
-    style.spacing.item_spacing = egui::vec2(6.0, 4.0);
+    // A deliberate type scale keeps the editor readable and gives headings,
+    // controls, and metadata a consistent hierarchy across every panel.
+    style.text_styles.insert(egui::TextStyle::Heading, egui::FontId::new(23.0, egui::FontFamily::Proportional));
+    style.text_styles.insert(egui::TextStyle::Body, egui::FontId::new(14.0, egui::FontFamily::Proportional));
+    style.text_styles.insert(egui::TextStyle::Button, egui::FontId::new(13.5, egui::FontFamily::Proportional));
+    style.text_styles.insert(egui::TextStyle::Small, egui::FontId::new(11.5, egui::FontFamily::Proportional));
+    style.text_styles.insert(egui::TextStyle::Monospace, egui::FontId::new(13.0, egui::FontFamily::Monospace));
+    style.spacing.item_spacing = egui::vec2(7.0, 5.0);
     // Studio's menus and panels appear at once (no fades).
     style.animation_time = 0.0;
     style.spacing.button_padding = egui::vec2(8.0, 3.0);

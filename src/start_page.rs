@@ -286,7 +286,7 @@ const THUMB_H: f32 = 118.0;
 const CARD_H: f32 = THUMB_H + 54.0;
 const GAP: f32 = 14.0;
 
-// Start Page palette (deep slate chrome + elevated cards + vibrant blue accent).
+// 808 Studio Start Page palette (charcoal surfaces + elevated cards + warm amber accent).
 
 
 impl StartPage {
@@ -870,7 +870,7 @@ impl Editor {
         ui.horizontal_centered(|ui| {
             crate::icons::logo(ui, 26.0);
             ui.add_space(6.0);
-            ui.label(RichText::new("rustudio").size(17.0).strong().color(theme::current().text));
+            ui.label(RichText::new("808 STUDIO").size(17.0).strong().color(theme::current().text));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 let label = if self.game.account.signed_in() {
                     self.game
@@ -917,7 +917,15 @@ impl Editor {
     fn start_nav(&mut self, ui: &mut egui::Ui, todo: &mut Vec<Do>) {
         ui.spacing_mut().item_spacing.y = 0.0;
         let w = ui.available_width();
-        if sidebar_action_button(ui, w, 38.0, "plus", "New Experience", true)
+        ui.horizontal(|ui| {
+            ui.add_space(6.0);
+            ui.label(RichText::new("QUICK ACCESS").size(10.0).strong().color(theme::current().text_dim));
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                ui.label(RichText::new("808").size(10.0).strong().color(theme::current().accent));
+            });
+        });
+        ui.add_space(7.0);
+        if sidebar_action_button(ui, w, 40.0, "plus", "New Experience", true)
             .on_hover_text(format!("A new Baseplate place ({})", crate::studio_ui::shortcut_label("Ctrl+N")))
             .clicked()
         {
@@ -940,8 +948,11 @@ impl Editor {
         ui.add_space(18.0);
         ui.horizontal(|ui| {
             ui.add_space(6.0);
-            ui.label(RichText::new("JUMP TO").size(10.5).strong().color(theme::current().text_dim));
+            ui.label(RichText::new("YOUR WORKSPACE").size(10.0).strong().color(theme::current().text_dim));
         });
+        ui.add_space(3.0);
+        ui.separator();
+        ui.add_space(6.0);
         ui.add_space(6.0);
 
         let mut entries: Vec<(String, String, Option<&'static str>, bool)> = vec![
@@ -1047,8 +1058,9 @@ impl Editor {
             ui.horizontal(|ui| {
                 ui.add_space(4.0);
                 ui.label(
-                    RichText::new(format!("rustudio {}", env!("CARGO_PKG_VERSION")))
-                        .size(11.5)
+                    RichText::new(format!("808 STUDIO  /  CREATOR WORKSPACE  ·  {}", env!("CARGO_PKG_VERSION")))
+                        .size(9.5)
+                        .strong()
                         .color(theme::current().text_dim),
                 );
             });

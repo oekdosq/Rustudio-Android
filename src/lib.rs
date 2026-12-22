@@ -1,4 +1,4 @@
-//! rustudio: a native editor for Roblox place and model files.
+//! 808 Studio: a native editor for Roblox place and model files.
 //!
 //! This crate is the studio: the editor (`app::Editor`), its panels and
 //! viewport, the plugin host and plugin API, the toolbox, the self-test and
@@ -68,6 +68,7 @@ pub mod icons;
 pub mod live_drafts;
 pub mod live_sync;
 pub mod mcp;
+pub mod modeling_3d;
 pub mod smart_bones;
 pub mod file_sync;
 pub mod layout_store;
@@ -108,7 +109,7 @@ pub mod virtual_mouse;
 use std::path::PathBuf;
 
 const USAGE: &str = "\
-rustudio — edit Roblox places (.rbxl/.rbxlx) and models (.rbxm/.rbxmx)
+808 Studio — edit Roblox places (.rbxl/.rbxlx) and models (.rbxm/.rbxmx)
 
 usage: rustudio [FILE] [--demo] [--play] [--screenshot OUT.png] [--self-test OUT.json]
                 [--bench OUT.json [--seconds N]]
@@ -122,7 +123,7 @@ usage: rustudio [FILE] [--demo] [--play] [--screenshot OUT.png] [--self-test OUT
                        or File > Experience Settings (settings)
   --play               start Play (F5) right after loading
   --team-create U P    join the live Team Create server for universe U, place P
-  --no-ui              no rustudio UI: the window (exactly --window WxH) shows the
+  --no-ui              no 808 Studio UI: the window (exactly --window WxH) shows the
                        3D view alone, no menus, ribbon, Explorer, Properties,
                        Output or status bar (none of them is built). Without
                        --play: the place in Edit state through the edit camera
@@ -240,9 +241,9 @@ tools (no window; each exits when done):
   --script PLACE PATTERN  print the scripts whose full name contains PATTERN
   --fetch-assets DIR ID…  download public assets by id into DIR
   --install-studio-content  download Studio's built-in content from Roblox's CDN
-  --list-plugins [--json]   the local and installed plugins rustudio would load
+  --list-plugins [--json]   the local and installed plugins 808 Studio would load
   --install-plugin ID       Get (free) + download a Creator Store plugin; --update-plugin ID
-  --uninstall-plugin ID     remove an installed plugin from rustudio
+  --uninstall-plugin ID     remove an installed plugin from 808 Studio
   --enable-plugin ID / --disable-plugin ID   (cloud_<n>, user_<file>, asset id or file name)
   --sync-plugins            read your installed plugins from Roblox
   --import-studio-plugins [N]  list Studio installs / copy install N's plugins in
@@ -393,19 +394,19 @@ fn rerun_headless() -> Option<i32> {
     let code = match (inner, status.code()) {
         (Some(0), _) => 0,
         (Some(c), _) if c > 128 => {
-            eprintln!("rustudio: the test run was killed by signal {} (inside the headless gamescope)", c - 128);
+            eprintln!("808 Studio: the test run was killed by signal {} (inside the headless gamescope)", c - 128);
             c
         }
         (Some(c), _) => c,
         (None, Some(_)) => {
             eprintln!(
-                "rustudio: the test run inside the headless gamescope ended without an exit status \
+                "808 Studio: the test run inside the headless gamescope ended without an exit status \
                  (killed from outside, e.g. a pkill of gamescope / gamescopereaper)"
             );
             1
         }
         (None, None) => {
-            eprintln!("rustudio: the headless gamescope was killed by a signal before the test run finished");
+            eprintln!("808 Studio: the headless gamescope was killed by a signal before the test run finished");
             1
         }
     };
@@ -498,6 +499,8 @@ mod android_gpu_guard {
     /// `vulkan.mt6765.so` null-pointer SIGSEGV) while native OpenGL ES 3 works cleanly.
     fn known_broken_vulkan_reason() -> Option<String> {
         const KNOWN_BROKEN_LIBS: &[&str] = &[
+            "/vendor/lib64/hw/vulkan.mt6855.so",
+            "/vendor/lib/hw/vulkan.mt6855.so",
             "/vendor/lib64/hw/vulkan.mt6765.so",
             "/vendor/lib/hw/vulkan.mt6765.so",
             "/vendor/lib64/hw/vulkan.mt6762.so",
@@ -522,40 +525,12 @@ mod android_gpu_guard {
             "ro.hardware",
             "ro.soc.model",
         ];
-        const TOKENS: &[&str] = &[
-            "mt6765",
-            "mt6762",
-            "mt6761",
-            "mt6739",
-            "mt8766",
-            "mt8768",
-            "powervr",
-            "rogue",
-            "ge8320",
-            "ge8300",
-            "ge8100",
-            "gm9446",
-            "bxm",
-            "dxt",
-            "imagination",
-            "imgtec",
-            "helio g36",
-            "helio g37",
-            "helio g35",
-            "helio g25",
-            "helio p35",
-            "helio p22",
-        ];
         for prop in PROPS {
             let val = getprop(prop);
-            let lower = val.to_ascii_lowercase();
-            if lower.is_empty() {
-                continue;
-            }
-            for tok in TOKENS {
-                if lower.contains(tok) {
-                    return Some(format!("{prop}={val}"));
-                }
+            if !val.is_empty()
+                && rustudio_render::gpu_caps::android_powervr_property(&val)
+            {
+                return Some(format!("{prop}={val}"));
             }
         }
         None
@@ -571,7 +546,7 @@ mod android_gpu_guard {
         // Layer 1: Known-broken PowerVR / legacy MediaTek Vulkan HALs (zero-crash first boot).
         if let Some(reason) = known_broken_vulkan_reason() {
             log::warn!(
-                "rustudio: known-unstable Android Vulkan driver ({reason}); booting on native OpenGL ES 3"
+                "808 Studio: known-unstable Android Vulkan driver ({reason}); booting on native OpenGL ES 3"
             );
             return true;
         }
@@ -589,7 +564,7 @@ mod android_gpu_guard {
         if let Ok(saved) = std::fs::read_to_string(&failed) {
             if saved.trim() == marker {
                 log::warn!(
-                    "rustudio: repeated Vulkan startup crashes recorded for {marker}; booting on native OpenGL ES 3"
+                    "808 Studio: repeated Vulkan startup crashes recorded for {marker}; booting on native OpenGL ES 3"
                 );
                 return true;
             }
@@ -609,14 +584,14 @@ mod android_gpu_guard {
             let _ = std::fs::remove_file(&render3d_probe);
             if next_fails >= 2 {
                 log::warn!(
-                    "rustudio: Vulkan failed {next_fails} consecutive launches; switching to native OpenGL ES 3"
+                    "808 Studio: Vulkan failed {next_fails} consecutive launches; switching to native OpenGL ES 3"
                 );
                 let _ = std::fs::write(&failed, &marker);
                 let _ = std::fs::remove_file(&fails_path);
                 return true;
             }
             log::warn!(
-                "rustudio: previous Vulkan launch ended before probe finished (strike {next_fails}/2); retrying Vulkan once"
+                "808 Studio: previous Vulkan launch ended before probe finished (strike {next_fails}/2); retrying Vulkan once"
             );
             let _ = std::fs::write(&fails_path, next_fails.to_string());
         }
@@ -654,7 +629,7 @@ mod android_gpu_guard {
             if p.exists() {
                 let _ = std::fs::remove_file(&p);
                 let _ = std::fs::remove_file(crate::crash::dir().join(".vulkan_probe_fails"));
-                log::info!("rustudio: 3D viewport verified (4 frames); cleared Vulkan 3D probe");
+                log::info!("808 Studio: 3D viewport verified (4 frames); cleared Vulkan 3D probe");
             }
         }
     }
@@ -667,7 +642,7 @@ mod android_gpu_guard {
         let probe = probe_path();
         if probe.exists() {
             let _ = std::fs::remove_file(&probe);
-            log::info!("rustudio: graphics startup verified; cleared Vulkan boot probe");
+            log::info!("808 Studio: graphics startup verified; cleared Vulkan boot probe");
         }
     }
 }
@@ -696,11 +671,11 @@ pub(crate) fn wgpu_setup(mut setup: egui_wgpu::WgpuSetupCreateNew) -> egui_wgpu:
     {
         match rustudio_core::rustudio_settings::graphics_api_choice() {
             "gl" => {
-                log::info!("rustudio: user selected OpenGL ES 3 in Studio Settings");
+                log::info!("808 Studio: user selected OpenGL ES 3 in Studio Settings");
                 setup.instance_descriptor.backends = egui_wgpu::wgpu::Backends::GL;
             }
             "vulkan" => {
-                log::info!("rustudio: user selected Vulkan in Studio Settings");
+                log::info!("808 Studio: user selected Vulkan in Studio Settings");
                 android_gpu_guard::clear_failed_state();
                 setup.instance_descriptor.backends = egui_wgpu::wgpu::Backends::VULKAN;
             }
@@ -748,7 +723,7 @@ pub fn run() -> eframe::Result<()> {
     restore_parent_fds();
     rustudio_core::diagnostics::init();
     log::info!(
-        "RusTudio {} ({}) on {}/{}",
+        "808 Studio {} ({}) on {}/{}",
         env!("CARGO_PKG_VERSION"),
         option_env!("RUSTUDIO_GIT").unwrap_or("unknown commit"),
         std::env::consts::OS,
@@ -1470,8 +1445,8 @@ pub fn run() -> eframe::Result<()> {
         height: 64,
     };
     let mut viewport = egui::ViewportBuilder::default()
-        .with_title("rustudio")
-        .with_app_id("rustudio")
+        .with_title("808 Studio")
+        .with_app_id("808-studio")
         .with_inner_size(size)
         .with_icon(icon);
     // (--no-ui: any size, the view is the whole window)
@@ -1542,10 +1517,10 @@ pub fn run() -> eframe::Result<()> {
     // is hidden (src/native_loop.rs); the Android entry point runs eframe
     // with its AndroidApp (src/android/mod.rs), never this function.
     #[cfg(not(target_os = "android"))]
-    let r = native_loop::run("rustudio", options, create);
+    let r = native_loop::run("808 Studio", options, create);
     #[cfg(target_os = "android")]
     let r = eframe::run_native(
-        "rustudio",
+        "808 Studio",
         options,
         Box::new(move |cc| create(cc).map(|a| a as Box<dyn eframe::App>)),
     );

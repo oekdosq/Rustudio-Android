@@ -605,6 +605,7 @@ impl Editor {
                                 top_act(ui, ed, "app-window", "Insert GUI", "gui");
                                 top_act(ui, ed, "file-code", "Insert Script", "script");
                                 top_act(ui, ed, "file-import", "Import 3D (Ctrl+M)", "import_3d");
+                                top_act(ui, ed, "box", "808 3D Workshop", "modeling_workspace");
                                 top_act(ui, ed, "box-multiple", "Group (Ctrl+G)", "group");
                             }
                             RibbonTab::Model => {

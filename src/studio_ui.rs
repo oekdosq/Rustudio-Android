@@ -286,8 +286,8 @@ pub const FILE: &[M] = &[
     S,
     I("Open Auto Saves", "", "auto_saves"),
     S,
-    I("About rustudio", "", "about"),
-    I("Restart rustudio", "", "restart"),
+    I("About 808 Studio", "", "about"),
+    I("Restart 808 Studio", "", "restart"),
     S,
     I("Exit", "", "exit"),
 ];

@@ -1,28 +1,24 @@
 <div align="center">
 
 
-<p align="center">
-  <img src="assets/icons/rustudio-256.png" width="128" alt="rustudio icon">
-</p>
-
-<h1 align="center">rustudio (Android)</h1>
+<h1 align="center">808 Studio</h1>
 
 <p align="center">
-  <a href="https://discord.gg/8EX6cpgsRx"><img src="https://img.shields.io/badge/Discord-join%20the%20server-5865F2?logo=discord&logoColor=white" alt="Join the rustudio Discord"></a>
+  <a href="https://discord.gg/8EX6cpgsRx"><img src="https://img.shields.io/badge/Discord-join%20the%20server-5865F2?logo=discord&logoColor=white" alt="Join the 808 Studio Discord"></a>
 </p>
 
 > Thanks to https://github.com/rippelz/ for his awesome re work in Pc. please check out his repo and support him too, He is bringing it to iOS https://github.com/rustudio-org/rustudio/
 
-**A native Android Roblox Studio, written in Rust.** Open, edit and save
+**808 Studio is an independent Roblox creation workspace for Android, built on an open-source Rust editor foundation.** Open, edit and save
 Roblox places, press Play and run them with real Luau, physics, characters,
 touch controls, and GUIs, directly on your Android device.
 
 
-Rustudio is very much a beta/prototype on Android, but provides a portable Roblox Studio experience in your pocket.
+808 Studio is being developed as its own product identity, interface, and workflow. Core editor capabilities are being adapted and rebranded progressively; some advanced modeling and Android GPU features remain under active development.
 
-![Editing a place in rustudio on Android](docs/images/android-editor.jpg)
+![Editing a place in 808 Studio on Android](docs/images/android-editor.jpg)
 
-![Playing a test place in rustudio](docs/images/play.png)
+![Playing a test place in 808 Studio](docs/images/play.png)
 
 > Contributions are super welcome — **please read [CONTRIBUTING.md](CONTRIBUTING.md) before contributing** so your PR follows our architecture, mobile rules, and test checklist. Come hang out, ask for help or report bugs on the [Discord](https://discord.gg/8EX6cpgsRx).
 
@@ -45,12 +41,12 @@ Prebuilt APKs are available on the [Releases page](https://github.com/GoyDevv/Ru
 
 ### Installing the APK
 
-- **On Device:** Download `rustudio-android-arm64-v8a.apk` to your phone or tablet and open it to install.
+- **On Device:** Download `808-studio-android-arm64-v8a.apk` to your phone or tablet and open it to install.
 - **Via ADB:**
   ```bash
   adb install rustudio-android-arm64-v8a.apk
   ```
-- For Android emulators on PC, install `rustudio-android-x86_64.apk` (or the universal APK, which also covers 32-bit `x86` images).
+- For Android emulators on PC, install `808-studio-android-x86_64.apk` (or the universal APK, which also covers 32-bit `x86` images).
 
 
 ### Building from Source
@@ -90,7 +86,7 @@ Detailed instructions for Android NDK/SDK setup, touch input architecture, and d
 
 ## Signing in
 
-Everything works signed out. To open your cloud places or load private assets, sign in with your Roblox session: tap the account button at the top right and choose **Sign in with your browser** (rustudio displays a code that you confirm on roblox.com in your mobile browser) or supply a `.ROBLOSECURITY` cookie. Details are in [docs/AUTH.md](docs/AUTH.md).
+Everything works signed out. To open your cloud places or load private assets, sign in with your Roblox session: tap the account button at the top right and choose **Sign in with your browser** (808 Studio displays a code that you confirm on roblox.com in your mobile browser) or supply a `.ROBLOSECURITY` cookie. Details are in [docs/AUTH.md](docs/AUTH.md).
 
 ## Credits & Acknowledgements
 

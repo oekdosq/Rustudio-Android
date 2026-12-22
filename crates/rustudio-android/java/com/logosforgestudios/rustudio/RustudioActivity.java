@@ -529,7 +529,7 @@ public class RustudioActivity extends NativeActivity {
                     }
                     StringWriter sw = new StringWriter();
                     PrintWriter pw = new PrintWriter(sw);
-                    pw.println("=== Rustudio JVM Uncaught Exception Report ===");
+                    pw.println("=== 808 Studio JVM Uncaught Exception Report ===");
                     pw.println("Crash Type: Android JVM Exception");
                     pw.println("TimestampMs: " + System.currentTimeMillis());
                     pw.println("Device: " + Build.MANUFACTURER + " " + Build.MODEL + " (Android " + Build.VERSION.RELEASE + ", SDK " + Build.VERSION.SDK_INT + ")");
@@ -618,7 +618,7 @@ public class RustudioActivity extends NativeActivity {
         } catch (Throwable ignored) {
         }
         if (Build.VERSION.SDK_INT >= 29) {
-            if (!writeTextToMediaStoreDownloads(fileName, data, "Download/Rustudio/crashes/")) {
+            if (!writeTextToMediaStoreDownloads(fileName, data, "Download/808 Studio/crashes/")) {
                 writeTextToMediaStoreDownloads(fileName, data, "Download/");
             }
         }
@@ -685,7 +685,7 @@ public class RustudioActivity extends NativeActivity {
                     writeAnrMarker(ts, reason);
                 }
                 StringBuilder sb = new StringBuilder();
-                sb.append("=== Rustudio Android Process Exit Report (ApplicationExitInfo) ===\n");
+                sb.append("=== 808 Studio Android Process Exit Report (ApplicationExitInfo) ===\n");
                 sb.append("Device: ").append(Build.MANUFACTURER).append(" ").append(Build.MODEL)
                         .append(" (Android ").append(Build.VERSION.RELEASE)
                         .append(", SDK ").append(Build.VERSION.SDK_INT).append(")\n");
@@ -715,7 +715,7 @@ public class RustudioActivity extends NativeActivity {
                     }
                 } catch (Throwable ignored) {
                 }
-                String fileName = "rustudio-exit-" + (ts / 1000L) + "-r" + reason + ".txt";
+                String fileName = "808studio-exit-" + (ts / 1000L) + "-r" + reason + ".txt";
                 exportExitInfoToDownloads(fileName, sb.toString());
             }
             if (newestTs > lastSeenTs) {
@@ -1365,7 +1365,7 @@ public class RustudioActivity extends NativeActivity {
             int sessionId = installer.createSession(params);
             session = installer.openSession(sessionId);
             try (FileInputStream in = new FileInputStream(apk);
-                 OutputStream out = session.openWrite("rustudio_update.apk", 0, apk.length())) {
+                 OutputStream out = session.openWrite("808studio_update.apk", 0, apk.length())) {
                 byte[] buf = new byte[65536];
                 int n;
                 while ((n = in.read(buf)) > 0) {

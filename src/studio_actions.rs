@@ -73,7 +73,7 @@ impl Editor {
         let edit = !playing;
         let open = |n: &str| Some(self.ui.panels_open.contains(n));
         match a {
-            "new" | "open" | "open_roblox" | "open_folder" | "close_place" | "import_model" | "import_animation" | "import_image" | "import_audio" | "import_script" => (edit, None),
+            "new" | "open" | "open_roblox" | "open_folder" | "close_place" | "import_model" | "import_animation" | "import_image" | "import_audio" | "import_script" | "modeling_workspace" => (edit, None),
             "import_3d" => {
                 if self.builtin_tools.plugins_enabled {
                     let (en, ck) = self.builtin_button_state("AssetImporter", Some("Mesh Importer"), Some("Import"));
@@ -762,6 +762,7 @@ impl Editor {
         }
         match a {
             "live_collaborators" | "invite_collaborators" => self.cloud.live_collaborators_open=true,
+            "modeling_workspace" => self.modeling_workspace_open = !self.modeling_workspace_open,
             "new" => self.request(PendingAction::New),
             "close_place" => self.request(PendingAction::Close),
             "open" => self.request(PendingAction::Open(None)),

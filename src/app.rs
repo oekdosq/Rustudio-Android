@@ -411,6 +411,8 @@ pub struct Editor {
     /// Per-place background auto-save and crash-recovery prompt state.
     pub autosave: crate::autosave::AutoSaveState,
     pub import_3d_settings: crate::import_studio::Import3DSettings,
+    /// 808 Studio's native 3D Workshop window.
+    pub modeling_workspace_open: bool,
     pub local_load: LocalLoadState,
 }
 
@@ -451,7 +453,7 @@ pub enum PendingAction {
     /// File > Close Place: back to the Start Page.
     Close,
     Quit,
-    /// File > Restart rustudio: a fresh process on the same place.
+    /// File > Restart 808 Studio: a fresh process on the same place.
     Restart,
 }
 
@@ -697,10 +699,11 @@ impl RustudioApp {
             configs_window_open: false,
             autosave: crate::autosave::AutoSaveState::new(),
             import_3d_settings: crate::import_studio::Import3DSettings::default(),
+            modeling_workspace_open: false,
             local_load: LocalLoadState::default(),
         };
         ed.info(format!(
-            "rustudio {} ready. Reflection database has {} classes.",
+            "808 Studio {} ready. Reflection database has {} classes.",
             env!("CARGO_PKG_VERSION"),
             doc::db().classes.len()
         ));
@@ -3398,7 +3401,7 @@ impl Editor {
                                     ui.horizontal_wrapped(|ui| {
                                         ui.colored_label(
                                             pal.warning,
-                                            "Restart rustudio for all beta feature changes to take effect.",
+                                            "Restart 808 Studio for all beta feature changes to take effect.",
                                         );
                                         if ui
                                             .add(egui::Button::new("Restart Now").min_size(egui::vec2(88.0, 26.0)))
@@ -4138,12 +4141,12 @@ impl Editor {
             && self.terrain_ed.tool.is_some_and(crate::terrain_editor::Tool::is_region)
         {
             if self.terrain_ed.clipboard.is_some() && self.harness.selftest.is_none() {
-                ctx.copy_text("rustudio: terrain region copied".to_string());
+                ctx.copy_text("808 Studio: terrain region copied".to_string());
             }
             return;
         }
         if self.clipboard.is_some() && self.harness.selftest.is_none() {
-            ctx.copy_text(format!("rustudio: {} object(s) copied", self.game.doc.selection.len()));
+            ctx.copy_text(format!("808 Studio: {} object(s) copied", self.game.doc.selection.len()));
         }
     }
 
@@ -4281,7 +4284,7 @@ impl Editor {
             // After an update the running file was renamed: start the new one.
             let exe = crate::update::installed_exe()
                 .or_else(|| std::env::current_exe().ok())
-                .unwrap_or_else(|| PathBuf::from("rustudio"));
+                .unwrap_or_else(|| PathBuf::from("808-studio"));
             match std::process::Command::new(&exe).args(&args).spawn() {
                 Ok(_) => std::process::exit(0),
                 Err(e) => self.error(format!("Restart failed: couldn't start {}: {e}", exe.display())),
@@ -4869,7 +4872,7 @@ impl Editor {
                     .anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0])
                     .max_width(420.0)
                     .show(ctx, |ui| {
-                        ui.label("Rustudio could not download Roblox Studio's built-in assets (default character, player scripts, fonts, and textures) over the network.");
+                        ui.label("808 Studio could not download Roblox Studio's built-in assets (default character, player scripts, fonts, and textures) over the network.");
                         ui.add_space(6.0);
                         ui.label(egui::RichText::new(err).small().weak());
                         ui.add_space(10.0);
@@ -5680,6 +5683,8 @@ impl eframe::App for RustudioApp {
         }
         self.cpu_usage = frame.info().cpu_usage;
         self.frame(ui);
+        #[cfg(target_os = "android")]
+        draw_808_startup_splash(ui.ctx());
         if first {
             eprintln!(
                 "[startup] first frame built in {} ms, {} ms after the engine's start",
@@ -5688,6 +5693,90 @@ impl eframe::App for RustudioApp {
             );
         }
     }
+}
+
+
+/// Lightweight first-frame brand reveal for Android. It is painted by egui
+/// after the first real UI frame, so it never delays engine or MCP startup.
+#[cfg(target_os = "android")]
+fn draw_808_startup_splash(ctx: &egui::Context) {
+    use std::sync::OnceLock;
+    static STARTED: OnceLock<Instant> = OnceLock::new();
+    let started = STARTED.get_or_init(Instant::now);
+    let elapsed = started.elapsed().as_secs_f32();
+    const DURATION: f32 = 1.65;
+    if elapsed >= DURATION {
+        return;
+    }
+
+    let fade_in = (elapsed / 0.22).clamp(0.0, 1.0);
+    let fade_out = ((DURATION - elapsed) / 0.28).clamp(0.0, 1.0);
+    let alpha = (fade_in.min(fade_out) * 255.0) as u8;
+    let screen = ctx.content_rect();
+    let painter = ctx.layer_painter(egui::LayerId::new(
+        egui::Order::Foreground,
+        egui::Id::new("808_studio_startup_splash"),
+    ));
+
+    painter.rect_filled(
+        screen,
+        egui::CornerRadius::ZERO,
+        egui::Color32::from_rgba_unmultiplied(15, 17, 23, alpha),
+    );
+
+    let center = screen.center();
+    let amber = egui::Color32::from_rgba_unmultiplied(232, 163, 61, alpha);
+    let white = egui::Color32::from_rgba_unmultiplied(233, 236, 245, alpha);
+    let muted = egui::Color32::from_rgba_unmultiplied(142, 150, 168, alpha);
+    let bar_width = 7.0;
+    let gap = 5.0;
+    let heights = [19.0, 34.0, 25.0, 40.0, 22.0];
+    let phase = elapsed * 7.0;
+    let total_width = heights.len() as f32 * bar_width + (heights.len() - 1) as f32 * gap;
+    let left = center.x - total_width * 0.5;
+    let baseline = center.y - 25.0;
+    for (index, base_height) in heights.iter().enumerate() {
+        let pulse = 0.82 + 0.18 * ((phase + index as f32 * 0.72).sin() * 0.5 + 0.5);
+        let height = base_height * pulse;
+        let rect = egui::Rect::from_min_size(
+            egui::pos2(left + index as f32 * (bar_width + gap), baseline - height),
+            egui::vec2(bar_width, height),
+        );
+        painter.rect_filled(rect, egui::CornerRadius::same(2), amber);
+    }
+
+    painter.text(
+        egui::pos2(center.x, center.y + 10.0),
+        egui::Align2::CENTER_CENTER,
+        "808 STUDIO",
+        egui::FontId::proportional(23.0),
+        white,
+    );
+    painter.text(
+        egui::pos2(center.x, center.y + 37.0),
+        egui::Align2::CENTER_CENTER,
+        "CREATOR WORKSPACE",
+        egui::FontId::proportional(10.5),
+        muted,
+    );
+
+    let track = egui::Rect::from_center_size(
+        egui::pos2(center.x, center.y + 70.0),
+        egui::vec2(112.0, 2.0),
+    );
+    painter.rect_filled(
+        track,
+        egui::CornerRadius::same(1),
+        egui::Color32::from_rgba_unmultiplied(65, 68, 76, alpha),
+    );
+    let progress = (elapsed / DURATION).clamp(0.0, 1.0);
+    let fill = egui::Rect::from_min_size(
+        track.min,
+        egui::vec2(track.width() * progress, track.height()),
+    );
+    painter.rect_filled(fill, egui::CornerRadius::same(1), amber);
+
+    ctx.request_repaint_after(std::time::Duration::from_millis(16));
 }
 
 const PLUGIN_IDLE_INTERVAL: std::time::Duration = std::time::Duration::from_millis(100);
@@ -6254,13 +6343,13 @@ impl RustudioApp {
                 crate::studio_settings::ThemeUiAction::ImportXmlTheme => {
                     let req = Request::new()
                         .set_title("Import XML Theme")
-                        .add_filter("Rustudio XML Theme", &["xml"]);
+                        .add_filter("808 Studio XML Theme", &["xml"]);
                     self.ed.dialogs.start(Purpose::ImportXmlTheme, req, Kind::PickFile);
                 }
                 crate::studio_settings::ThemeUiAction::ExportXmlThemeDocs => {
                     let req = Request::new()
                         .set_title("Export XML Theme Documentation")
-                        .set_file_name("rustudio-theme-guide.xml")
+                        .set_file_name("808-studio-theme-guide.xml")
                         .add_filter("XML File", &["xml"]);
                     self.ed.dialogs.start(Purpose::ExportXmlThemeDocs, req, Kind::SaveFile);
                 }
@@ -6291,6 +6380,7 @@ impl RustudioApp {
             ed.account_window(&ctx);
             ed.cloud_windows(&ctx);
             ed.mcp_windows(&ctx);
+        crate::modeling_3d::show(ed, &ctx);
             ed.file_sync_popover_ui(&ctx);
             ed.graphics_settings_ui(&ctx);
             ed.studio_settings_ui(&ctx);
@@ -6404,7 +6494,7 @@ impl RustudioApp {
                         ui.spacing_mut().item_spacing.x = 6.0;
                         crate::icons::logo(ui, 18.0);
                         ui.label(
-                            RichText::new("rustudio")
+                            RichText::new("808 Studio")
                                 .size(14.0)
                                 .strong()
                                 .color(theme::current().text),
@@ -8139,7 +8229,7 @@ impl Editor {
                     });
                     let pill_size = Vec2::new((text_w + 38.0).max(128.0), 30.0);
                     let (r, resp) = ui.allocate_exact_size(pill_size, Sense::click());
-                    let resp = resp.on_hover_text("Return to Rustudio GUI (Esc)");
+                    let resp = resp.on_hover_text("Return to 808 Studio GUI (Esc)");
                     let radius = pill_size.y * 0.5;
                     let down_on = resp.is_pointer_button_down_on();
                     let bg = if down_on {
