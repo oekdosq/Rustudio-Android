@@ -171,7 +171,8 @@ jobs:
       - name: Normalize Android PNG assets for Rust image decoder
         run: |
           set -euo pipefail
-          python3 -m pip install --disable-pip-version-check --quiet Pillow
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends python3-pil
           python3 - << 'PY'
           from pathlib import Path
           from PIL import Image
