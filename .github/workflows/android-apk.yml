@@ -669,7 +669,7 @@ jobs:
 
   release-android:
     name: Publish Android APKs to GitHub Release
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.ref == 'refs/heads/feature/808-studio-foundation' || startsWith(github.ref, 'refs/tags/v')
     needs: [universal-apk]
     runs-on: ubuntu-latest
     permissions:
@@ -692,7 +692,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          TAG="${GITHUB_REF_NAME}"
+          TAG="v${{ steps.ver.outputs.version }}"
           shopt -s nullglob
           FILES=(dist/808-studio-v${{ steps.ver.outputs.version }}-*-release.apk dist/SHA256SUMS-android.txt)
           test "${#FILES[@]}" -eq 6 || { echo "ERROR: expected 5 APKs + SHA256SUMS-android.txt, got ${#FILES[@]}"; ls -la dist; exit 1; }
