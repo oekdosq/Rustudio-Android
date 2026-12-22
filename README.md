@@ -4,7 +4,7 @@
 <h1 align="center">808 Studio</h1>
 
 <p align="center">
-  <a href="https://discord.gg/8EX6cpgsRx"><img src="https://img.shields.io/badge/Discord-join%20the%20server-5865F2?logo=discord&logoColor=white" alt="Join the rustudio Discord"></a>
+  <a href="https://discord.gg/8EX6cpgsRx"><img src="https://img.shields.io/badge/Discord-join%20the%20server-5865F2?logo=discord&logoColor=white" alt="Join the 808 Studio Discord"></a>
 </p>
 
 > Thanks to https://github.com/rippelz/ for his awesome re work in Pc. please check out his repo and support him too, He is bringing it to iOS https://github.com/rustudio-org/rustudio/
@@ -41,12 +41,12 @@ Prebuilt APKs are available on the [Releases page](https://github.com/GoyDevv/Ru
 
 ### Installing the APK
 
-- **On Device:** Download `rustudio-android-arm64-v8a.apk` to your phone or tablet and open it to install.
+- **On Device:** Download `808-studio-android-arm64-v8a.apk` to your phone or tablet and open it to install.
 - **Via ADB:**
   ```bash
   adb install rustudio-android-arm64-v8a.apk
   ```
-- For Android emulators on PC, install `rustudio-android-x86_64.apk` (or the universal APK, which also covers 32-bit `x86` images).
+- For Android emulators on PC, install `808-studio-android-x86_64.apk` (or the universal APK, which also covers 32-bit `x86` images).
 
 
 ### Building from Source
@@ -86,7 +86,7 @@ Detailed instructions for Android NDK/SDK setup, touch input architecture, and d
 
 ## Signing in
 
-Everything works signed out. To open your cloud places or load private assets, sign in with your Roblox session: tap the account button at the top right and choose **Sign in with your browser** (rustudio displays a code that you confirm on roblox.com in your mobile browser) or supply a `.ROBLOSECURITY` cookie. Details are in [docs/AUTH.md](docs/AUTH.md).
+Everything works signed out. To open your cloud places or load private assets, sign in with your Roblox session: tap the account button at the top right and choose **Sign in with your browser** (808 Studio displays a code that you confirm on roblox.com in your mobile browser) or supply a `.ROBLOSECURITY` cookie. Details are in [docs/AUTH.md](docs/AUTH.md).
 
 ## Credits & Acknowledgements
 
