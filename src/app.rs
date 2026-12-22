@@ -4141,12 +4141,12 @@ impl Editor {
             && self.terrain_ed.tool.is_some_and(crate::terrain_editor::Tool::is_region)
         {
             if self.terrain_ed.clipboard.is_some() && self.harness.selftest.is_none() {
-                ctx.copy_text("rustudio: terrain region copied".to_string());
+                ctx.copy_text("808 Studio: terrain region copied".to_string());
             }
             return;
         }
         if self.clipboard.is_some() && self.harness.selftest.is_none() {
-            ctx.copy_text(format!("rustudio: {} object(s) copied", self.game.doc.selection.len()));
+            ctx.copy_text(format!("808 Studio: {} object(s) copied", self.game.doc.selection.len()));
         }
     }
 
@@ -4284,7 +4284,7 @@ impl Editor {
             // After an update the running file was renamed: start the new one.
             let exe = crate::update::installed_exe()
                 .or_else(|| std::env::current_exe().ok())
-                .unwrap_or_else(|| PathBuf::from("rustudio"));
+                .unwrap_or_else(|| PathBuf::from("808-studio"));
             match std::process::Command::new(&exe).args(&args).spawn() {
                 Ok(_) => std::process::exit(0),
                 Err(e) => self.error(format!("Restart failed: couldn't start {}: {e}", exe.display())),
@@ -6349,7 +6349,7 @@ impl RustudioApp {
                 crate::studio_settings::ThemeUiAction::ExportXmlThemeDocs => {
                     let req = Request::new()
                         .set_title("Export XML Theme Documentation")
-                        .set_file_name("rustudio-theme-guide.xml")
+                        .set_file_name("808-studio-theme-guide.xml")
                         .add_filter("XML File", &["xml"]);
                     self.ed.dialogs.start(Purpose::ExportXmlThemeDocs, req, Kind::SaveFile);
                 }
