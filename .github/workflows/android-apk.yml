@@ -183,6 +183,13 @@ jobs:
               with Image.open(path) as source:
                   source.load()
                   image = source.convert("RGBA") if "A" in source.getbands() else source.convert("RGB")
+                  # The repository's icon variants currently share a 256px source.
+                  # xbuild requires a real >=512px launcher icon, so upscale the
+                  # designated 1024px master before invoking xbuild.
+                  if path.name == "rustudio-1024.png" and (image.width < 512 or image.height < 512):
+                      image = image.resize((1024, 1024), Image.Resampling.LANCZOS)
+                  elif path.name == "rustudio-512.png" and (image.width < 512 or image.height < 512):
+                      image = image.resize((512, 512), Image.Resampling.LANCZOS)
                   image.save(path, format="PNG", optimize=False, compress_level=9)
               with Image.open(path) as check:
                   check.load()
