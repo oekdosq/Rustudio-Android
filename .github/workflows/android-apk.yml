@@ -672,3 +672,5 @@ jobs:
           else
             gh release create "$TAG" "${FILES[@]}" --title "808 Studio $TAG" --generate-notes
           fi
+
+# Triggered rebuild for the 808 Studio Android release validation.
