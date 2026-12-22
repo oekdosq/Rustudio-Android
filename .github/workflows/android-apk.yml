@@ -307,7 +307,11 @@ jobs:
       - name: Merge, split per-ABI, 16KB align & sign all 5 APKs
         id: pack
         env:
-          SIGNING_PEM: ${{ secrets.ANDROID_SIGNING_PEM }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          EXPECTED_CERT_FINGERPRINT: ${{ secrets.EXPECTED_CERT_FINGERPRINT }}
         run: |
           set -euo pipefail
           VER=$(python3 -c 'import re, pathlib; print(re.search(r"version\s*=\s*\"([^\"]+)\"", pathlib.Path("Cargo.toml").read_text()).group(1))')
@@ -454,17 +458,31 @@ jobs:
               print(f"Packed per-ABI unsigned APK: {dst}")
           PY
 
-          # Prepare signing keystore once for all 5 APKs (universal + 4 per-ABI)
-          KS_ARGS=()
-          if [ -n "${SIGNING_PEM:-}" ]; then
-            printf '%s\n' "$SIGNING_PEM" > /tmp/signing.pem
-            openssl pkcs12 -export -in /tmp/signing.pem -inkey /tmp/signing.pem \
-              -out /tmp/signing.p12 -name rustudio -passout pass:rustudio_ci
-            KS_ARGS=(--ks /tmp/signing.p12 --ks-type PKCS12 --ks-pass pass:rustudio_ci --key-pass pass:rustudio_ci)
-          else
-            echo "::error::ANDROID_SIGNING_PEM secret is required to build release-signed APKs (debug/test signing is disabled)"
+          # Decode the repository's persistent Android release keystore.
+          # Keep one signing identity across every ABI and future updates.
+          : "${ANDROID_KEYSTORE_BASE64:?Missing ANDROID_KEYSTORE_BASE64 secret}"
+          : "${KEY_ALIAS:?Missing KEY_ALIAS secret}"
+          : "${KEYSTORE_PASSWORD:?Missing KEYSTORE_PASSWORD secret}"
+          : "${KEY_PASSWORD:?Missing KEY_PASSWORD secret}"
+          : "${EXPECTED_CERT_FINGERPRINT:?Missing EXPECTED_CERT_FINGERPRINT secret}"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > /tmp/808-studio-release.jks
+          test -s /tmp/808-studio-release.jks
+          KS_ARGS=(--ks /tmp/808-studio-release.jks --ks-key-alias "$KEY_ALIAS" --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD)
+
+          # Fail closed if the configured keystore is not the expected release identity.
+          KEY_CERT=$("$APKSIGNER" sign --ks /tmp/808-studio-release.jks --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD \
+            --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
+            --out /tmp/808-studio-key-check.apk "$MERGED" >/dev/null 2>&1 && \
+            "$APKSIGNER" verify --print-certs /tmp/808-studio-key-check.apk | \
+            awk -F': ' '/Signer #1 certificate SHA-256 digest:/ {print $2; exit}' | tr -d ':[:space:]' | tr '[:lower:]' '[:upper:]')
+          EXPECTED_CERT=$(printf '%s' "$EXPECTED_CERT_FINGERPRINT" | tr -d ':[:space:]' | tr '[:lower:]' '[:upper:]')
+          rm -f /tmp/808-studio-key-check.apk
+          test -n "$KEY_CERT" && test "$KEY_CERT" = "$EXPECTED_CERT" || {
+            echo "::error::Release keystore certificate fingerprint does not match EXPECTED_CERT_FINGERPRINT"
             exit 1
-          fi
+          }
+          echo "Verified configured 808 Studio release signing identity."
 
           align_and_sign() {
             local unsigned_apk="$1"
