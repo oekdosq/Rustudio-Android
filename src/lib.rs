@@ -546,7 +546,7 @@ mod android_gpu_guard {
         // Layer 1: Known-broken PowerVR / legacy MediaTek Vulkan HALs (zero-crash first boot).
         if let Some(reason) = known_broken_vulkan_reason() {
             log::warn!(
-                "rustudio: known-unstable Android Vulkan driver ({reason}); booting on native OpenGL ES 3"
+                " "808 Studio: known-unstable Android Vulkan driver ({reason}); booting on native OpenGL ES 3"
             );
             return true;
         }
@@ -564,7 +564,7 @@ mod android_gpu_guard {
         if let Ok(saved) = std::fs::read_to_string(&failed) {
             if saved.trim() == marker {
                 log::warn!(
-                    "rustudio: repeated Vulkan startup crashes recorded for {marker}; booting on native OpenGL ES 3"
+                    " "808 Studio: repeated Vulkan startup crashes recorded for {marker}; booting on native OpenGL ES 3"
                 );
                 return true;
             }
@@ -584,14 +584,14 @@ mod android_gpu_guard {
             let _ = std::fs::remove_file(&render3d_probe);
             if next_fails >= 2 {
                 log::warn!(
-                    "rustudio: Vulkan failed {next_fails} consecutive launches; switching to native OpenGL ES 3"
+                    " "808 Studio: Vulkan failed {next_fails} consecutive launches; switching to native OpenGL ES 3"
                 );
                 let _ = std::fs::write(&failed, &marker);
                 let _ = std::fs::remove_file(&fails_path);
                 return true;
             }
             log::warn!(
-                "rustudio: previous Vulkan launch ended before probe finished (strike {next_fails}/2); retrying Vulkan once"
+                " "808 Studio: previous Vulkan launch ended before probe finished (strike {next_fails}/2); retrying Vulkan once"
             );
             let _ = std::fs::write(&fails_path, next_fails.to_string());
         }
@@ -629,7 +629,7 @@ mod android_gpu_guard {
             if p.exists() {
                 let _ = std::fs::remove_file(&p);
                 let _ = std::fs::remove_file(crate::crash::dir().join(".vulkan_probe_fails"));
-                log::info!("rustudio: 3D viewport verified (4 frames); cleared Vulkan 3D probe");
+                log::info!(" "808 Studio: 3D viewport verified (4 frames); cleared Vulkan 3D probe");
             }
         }
     }
@@ -642,7 +642,7 @@ mod android_gpu_guard {
         let probe = probe_path();
         if probe.exists() {
             let _ = std::fs::remove_file(&probe);
-            log::info!("rustudio: graphics startup verified; cleared Vulkan boot probe");
+            log::info!(" "808 Studio: graphics startup verified; cleared Vulkan boot probe");
         }
     }
 }
@@ -671,11 +671,11 @@ pub(crate) fn wgpu_setup(mut setup: egui_wgpu::WgpuSetupCreateNew) -> egui_wgpu:
     {
         match rustudio_core::rustudio_settings::graphics_api_choice() {
             "gl" => {
-                log::info!("rustudio: user selected OpenGL ES 3 in Studio Settings");
+                log::info!(" "808 Studio: user selected OpenGL ES 3 in Studio Settings");
                 setup.instance_descriptor.backends = egui_wgpu::wgpu::Backends::GL;
             }
             "vulkan" => {
-                log::info!("rustudio: user selected Vulkan in Studio Settings");
+                log::info!(" "808 Studio: user selected Vulkan in Studio Settings");
                 android_gpu_guard::clear_failed_state();
                 setup.instance_descriptor.backends = egui_wgpu::wgpu::Backends::VULKAN;
             }
