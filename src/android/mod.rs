@@ -371,7 +371,7 @@ pub fn install_gpu_error_handler(device: &egui_wgpu::wgpu::Device) {
             return;
         }
         let line = format!(
-            "rustudio: the GPU device is lost ({reason:?}: {message}); nothing more can be drawn with it — the open place is saved to the recovery folder and rustudio restarts"
+            "808 Studio: the GPU device is lost ({reason:?}: {message}); nothing more can be drawn with it — the open place is saved to the recovery folder and 808 Studio restarts"
         );
         log::error!("{line}");
         rustudio_core::crash::note(line);
@@ -464,7 +464,7 @@ pub fn gpu_watch(ed: &mut crate::app::Editor) -> bool {
     } else {
         "No place was open".to_string()
     };
-    let line = format!("rustudio: {why}; nothing more can be drawn. {saved}. rustudio restarts; open the saved copy from Recent or the recovery folder.");
+    let line = format!("808 Studio: {why}; nothing more can be drawn. {saved}. 808 Studio restarts; open the saved copy from Recent or the recovery folder.");
     log::error!("{line}");
     eprintln!("{line}");
     let _ = rustudio_core::crash::write_event(&why, &line);
