@@ -673,4 +673,4 @@ jobs:
             gh release create "$TAG" "${FILES[@]}" --title "808 Studio $TAG" --generate-notes
           fi
 
-# Triggered rebuild for the 808 Studio Android release validation.
+# 808 Studio Android release validation: rebuild all supported ABIs and verify signed APKs.
