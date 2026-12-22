@@ -1445,8 +1445,8 @@ pub fn run() -> eframe::Result<()> {
         height: 64,
     };
     let mut viewport = egui::ViewportBuilder::default()
-        .with_title("rustudio")
-        .with_app_id("rustudio")
+        .with_title("808 Studio")
+        .with_app_id("808-studio")
         .with_inner_size(size)
         .with_icon(icon);
     // (--no-ui: any size, the view is the whole window)
@@ -1517,10 +1517,10 @@ pub fn run() -> eframe::Result<()> {
     // is hidden (src/native_loop.rs); the Android entry point runs eframe
     // with its AndroidApp (src/android/mod.rs), never this function.
     #[cfg(not(target_os = "android"))]
-    let r = native_loop::run("rustudio", options, create);
+    let r = native_loop::run("808 Studio", options, create);
     #[cfg(target_os = "android")]
     let r = eframe::run_native(
-        "rustudio",
+        "808 Studio",
         options,
         Box::new(move |cc| create(cc).map(|a| a as Box<dyn eframe::App>)),
     );
